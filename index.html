@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Cuti PNS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        /* Transisi untuk notifikasi toast */
+        .toast-enter {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        .toast-enter-active {
+            transform: translateY(0);
+            opacity: 1;
+            transition: all 0.3s ease-out;
+        }
+        .toast-exit {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-exit-active {
+            transform: translateY(100%);
+            opacity: 0;
+            transition: all 0.3s ease-in;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <h1 class="text-xl font-bold tracking-wide">SimaCuti PNS</h1>
+            </div>
+            <div class="text-sm opacity-90 hidden sm:block">
+                Sistem Manajemen Cuti Terpadu
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-5xl mx-auto w-full px-4 py-8 flex-grow">
+        
+        <!-- Navigasi Tab -->
+        <div class="flex border-b border-gray-200 mb-6 overflow-x-auto">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-active px-6 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 focus:outline-none whitespace-nowrap">
+                Data Pegawai
+            </button>
+            <button onclick="switchTab('pengajuan')" id="tab-pengajuan" class="px-6 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 focus:outline-none whitespace-nowrap">
+                Form Pengajuan Cuti
+            </button>
+            <button onclick="switchTab('riwayat')" id="tab-riwayat" class="px-6 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 focus:outline-none whitespace-nowrap">
+                Riwayat Pengajuan
+            </button>
+        </div>
+
+        <!-- TAB 1: Dashboard & Data Pegawai -->
+        <div id="content-dashboard" class="block">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                <h2 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Tambah Pegawai Baru</h2>
+                <form id="form-pegawai" class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="w-full md:w-1/3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NIP</label>
+                        <input type="text" id="nip-pegawai" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Masukkan NIP">
+                    </div>
+                    <div class="w-full md:w-1/3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="nama-pegawai" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Masukkan Nama">
+                    </div>
+                    <div class="w-full md:w-1/3">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors flex justify-center items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Tambah Pegawai
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-gray-800">Daftar Kuota Cuti Tahunan Pegawai</h2>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Kuota Max: 12 Hari</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">No</th>
+                                <th scope="col" class="px-6 py-3">NIP</th>
+                                <th scope="col" class="px-6 py-3">Nama Pegawai</th>
+                                <th scope="col" class="px-6 py-3 text-center">Sisa Cuti (Hari)</th>
+                                <th scope="col" class="px-6 py-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-pegawai">
+                            <!-- Data pegawai akan dimuat di sini oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Form Pengajuan Cuti -->
+        <div id="content-pengajuan" class="hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-gray-100 p-6 or md:p-8">
+                <h2 class="text-xl font-bold mb-6 text-gray-800 text-center border-b pb-4">Formulir Pengajuan Cuti Tahunan</h2>
+                
+                <form id="form-cuti" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pilih Pegawai</label>
+                        <select id="select-pegawai" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <option value="">-- Pilih Pegawai --</option>
+                            <!-- Pilihan pegawai akan dimuat di sini -->
+                        </select>
+                        <p id="info-sisa-cuti" class="text-xs text-blue-600 mt-1 hidden">Sisa cuti pegawai ini: <span id="sisa-cuti-angka" class="font-bold"></span> hari.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
+                            <input type="date" id="tanggal-mulai" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Selesai</label>
+                            <input type="date" id="tanggal-selesai" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <p class="text-sm text-gray-700">Durasi Cuti: <span id="kalkulasi-hari" class="font-bold text-blue-700">0</span> Hari Kerja (Sabtu & Minggu tidak dihitung)</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alasan Cuti</label>
+                        <textarea id="alasan-cuti" required rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Tuliskan alasan pengajuan cuti..."></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors mt-4">
+                        Ajukan Cuti
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: Riwayat Cuti -->
+        <div id="content-riwayat" class="hidden">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-800">Riwayat Pengajuan Cuti (Disetujui)</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Tanggal Pengajuan</th>
+                                <th scope="col" class="px-6 py-3">Pegawai (NIP)</th>
+                                <th scope="col" class="px-6 py-3">Periode Cuti</th>
+                                <th scope="col" class="px-6 py-3 text-center">Durasi</th>
+                                <th scope="col" class="px-6 py-3">Alasan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-riwayat">
+                            <!-- Riwayat akan dimuat di sini -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pesan kosong jika tidak ada riwayat -->
+                <div id="riwayat-kosong" class="py-8 text-center text-gray-500 hidden">
+                    <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <p>Belum ada riwayat pengajuan cuti.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-sm text-gray-500">
+        &copy; DodyHS 2026
+    </footer>
+
+    <!-- Komponen Toast Notifikasi (Pengganti Alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // --- DATA STATE (In-Memory) ---
+        // Sesuai aturan, kuota cuti tahunan maksimal adalah 12 hari.
+        const MAKSIMAL_CUTI = 12;
+        
+        let pegawaiData = [
+            { id: 1, nip: "198001012005011001", nama: "Budi Santoso", sisaCuti: 12 },
+            { id: 2, nip: "198502022010012002", nama: "Siti Aminah", sisaCuti: 8 }
+        ];
+
+        let riwayatCuti = [];
+
+        // --- MANAJEMEN TAB UI ---
+        function switchTab(tabId) {
+            // Sembunyikan semua konten tab
+            document.getElementById('content-dashboard').classList.add('hidden');
+            document.getElementById('content-pengajuan').classList.add('hidden');
+            document.getElementById('content-riwayat').classList.add('hidden');
+
+            // Hapus style aktif dari semua tombol tab
+            document.getElementById('tab-dashboard').classList.remove('tab-active');
+            document.getElementById('tab-dashboard').classList.add('text-gray-500');
+            document.getElementById('tab-pengajuan').classList.remove('tab-active');
+            document.getElementById('tab-pengajuan').classList.add('text-gray-500');
+            document.getElementById('tab-riwayat').classList.remove('tab-active');
+            document.getElementById('tab-riwayat').classList.add('text-gray-500');
+
+            // Tampilkan konten yang dipilih dan beri style aktif
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            let activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-gray-500');
+
+            // Render ulang data jika perlu berdasarkan tab yang dipilih
+            if(tabId === 'dashboard') renderTabelPegawai();
+            if(tabId === 'pengajuan') renderSelectPegawai();
+            if(tabId === 'riwayat') renderTabelRiwayat();
+        }
+
+        // --- SISTEM NOTIFIKASI TOAST ---
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Konfigurasi warna berdasarkan tipe
+            const bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            const icon = type === 'success' 
+                ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`
+                : `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 toast-enter toast-enter-active max-w-xs`;
+            toast.innerHTML = `${icon} <p class="text-sm font-medium">${message}</p>`;
+            
+            toastContainer.appendChild(toast);
+
+            // Hilangkan setelah 3.5 detik
+            setTimeout(() => {
+                toast.classList.remove('toast-enter', 'toast-enter-active');
+                toast.classList.add('toast-exit', 'toast-exit-active');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+
+        // --- FUNGSI RENDER UI ---
+        function renderTabelPegawai() {
+            const tbody = document.getElementById('tabel-pegawai');
+            tbody.innerHTML = '';
+
+            pegawaiData.forEach((pegawai, index) => {
+                // Menentukan warna badge status berdasarkan sisa cuti
+                let statusBadge = '';
+                if (pegawai.sisaCuti > 5) {
+                    statusBadge = `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">Aman</span>`;
+                } else if (pegawai.sisaCuti > 0) {
+                    statusBadge = `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded">Menipis</span>`;
+                } else {
+                    statusBadge = `<span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded">Habis</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'bg-white border-b hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4">${index + 1}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">${pegawai.nip}</td>
+                    <td class="px-6 py-4">${pegawai.nama}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="text-lg font-bold ${pegawai.sisaCuti === 0 ? 'text-red-600' : 'text-gray-700'}">${pegawai.sisaCuti}</span> / 12
+                    </td>
+                    <td class="px-6 py-4 text-center">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderSelectPegawai() {
+            const select = document.getElementById('select-pegawai');
+            // Simpan opsi default
+            select.innerHTML = '<option value="">-- Pilih Pegawai --</option>';
+            
+            pegawaiData.forEach(pegawai => {
+                const option = document.createElement('option');
+                option.value = pegawai.id;
+                option.textContent = `${pegawai.nama} (${pegawai.nip})`;
+                select.appendChild(option);
+            });
+            
+            // Reset info sisa cuti
+            document.getElementById('info-sisa-cuti').classList.add('hidden');
+        }
+
+        function renderTabelRiwayat() {
+            const tbody = document.getElementById('tabel-riwayat');
+            const riwayatKosong = document.getElementById('riwayat-kosong');
+            tbody.innerHTML = '';
+
+            if (riwayatCuti.length === 0) {
+                riwayatKosong.classList.remove('hidden');
+                tbody.parentElement.classList.add('hidden');
+            } else {
+                riwayatKosong.classList.add('hidden');
+                tbody.parentElement.classList.remove('hidden');
+                
+                // Urutkan riwayat dari yang terbaru
+                const sortedRiwayat = [...riwayatCuti].reverse();
+                
+                sortedRiwayat.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'bg-white border-b hover:bg-gray-50';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">${item.tanggalPengajuan}</td>
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-gray-900">${item.nama}</div>
+                            <div class="text-xs text-gray-500">${item.nip}</div>
+                        </td>
+                        <td class="px-6 py-4">${item.mulai} s.d ${item.selesai}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">${item.durasi} Hari</span>
+                        </td>
+                        <td class="px-6 py-4 max-w-xs truncate" title="${item.alasan}">${item.alasan}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // --- LOGIKA BISNIS (HR LOGIC) ---
+
+        // Fungsi menghitung jumlah hari kerja (Senin-Jumat) antara dua tanggal
+        function hitungHariKerja(startDate, endDate) {
+            let count = 0;
+            let curDate = new Date(startDate.getTime());
+            
+            while (curDate <= endDate) {
+                let dayOfWeek = curDate.getDay();
+                // 0 = Minggu, 6 = Sabtu. Kita abaikan akhir pekan.
+                if(dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    count++;
+                }
+                curDate.setDate(curDate.getDate() + 1);
+            }
+            return count;
+        }
+
+        // Format tanggal ke format lokal Indonesia (DD/MM/YYYY)
+        function formatTanggal(dateObj) {
+            const d = dateObj.getDate().toString().padStart(2, '0');
+            const m = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+            const y = dateObj.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // 1. Tambah Pegawai Baru
+        document.getElementById('form-pegawai').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nip = document.getElementById('nip-pegawai').value;
+            const nama = document.getElementById('nama-pegawai').value;
+
+            // Validasi sederhana jika NIP sudah ada
+            if (pegawaiData.some(p => p.nip === nip)) {
+                showToast("Gagal: Pegawai dengan NIP tersebut sudah terdaftar!", "error");
+                return;
+            }
+
+            const newId = pegawaiData.length > 0 ? Math.max(...pegawaiData.map(p => p.id)) + 1 : 1;
+            
+            pegawaiData.push({
+                id: newId,
+                nip: nip,
+                nama: nama,
+                sisaCuti: MAKSIMAL_CUTI
+            });
+
+            // Reset form dan update UI
+            this.reset();
+            renderTabelPegawai();
+            showToast("Pegawai berhasil ditambahkan.");
+        });
+
+        // 2. Tampilkan sisa cuti saat memilih pegawai di form pengajuan
+        document.getElementById('select-pegawai').addEventListener('change', function(e) {
+            const id = parseInt(e.target.value);
+            const infoSisa = document.getElementById('info-sisa-cuti');
+            const angkaSisa = document.getElementById('sisa-cuti-angka');
+            
+            if (id) {
+                const pegawai = pegawaiData.find(p => p.id === id);
+                angkaSisa.textContent = pegawai.sisaCuti;
+                infoSisa.classList.remove('hidden');
+                
+                // Ubah warna teks info berdasarkan sisa cuti
+                if(pegawai.sisaCuti === 0) {
+                    infoSisa.className = "text-xs text-red-600 mt-1";
+                } else {
+                    infoSisa.className = "text-xs text-blue-600 mt-1";
+                }
+            } else {
+                infoSisa.classList.add('hidden');
+            }
+            hitungOtomatisHari();
+        });
+
+        // 3. Kalkulasi hari kerja otomatis saat input tanggal berubah
+        function hitungOtomatisHari() {
+            const tglMulai = document.getElementById('tanggal-mulai').value;
+            const tglSelesai = document.getElementById('tanggal-selesai').value;
+            const textKalkulasi = document.getElementById('kalkulasi-hari');
+
+            if (tglMulai && tglSelesai) {
+                const start = new Date(tglMulai);
+                const end = new Date(tglSelesai);
+                
+                if (start > end) {
+                    textKalkulasi.textContent = "0";
+                    textKalkulasi.classList.add("text-red-600");
+                    return;
+                }
+                
+                const hariKerja = hitungHariKerja(start, end);
+                textKalkulasi.textContent = hariKerja;
+                textKalkulasi.classList.remove("text-red-600");
+            } else {
+                textKalkulasi.textContent = "0";
+            }
+        }
+
+        document.getElementById('tanggal-mulai').addEventListener('change', hitungOtomatisHari);
+        document.getElementById('tanggal-selesai').addEventListener('change', hitungOtomatisHari);
+
+        // 4. Proses Pengajuan Cuti
+        document.getElementById('form-cuti').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const pegawaiId = parseInt(document.getElementById('select-pegawai').value);
+            const tglMulaiStr = document.getElementById('tanggal-mulai').value;
+            const tglSelesaiStr = document.getElementById('tanggal-selesai').value;
+            const alasan = document.getElementById('alasan-cuti').value;
+
+            const start = new Date(tglMulaiStr);
+            const end = new Date(tglSelesaiStr);
+
+            // Validasi Tanggal Terbalik
+            if (start > end) {
+                showToast("Tanggal Selesai tidak boleh lebih awal dari Tanggal Mulai.", "error");
+                return;
+            }
+
+            const durasi = hitungHariKerja(start, end);
+            
+            // Validasi jika durasi 0 (misal cuma cuti sabtu/minggu)
+            if (durasi === 0) {
+                showToast("Pengajuan tidak valid. Rentang tanggal hanya berisi akhir pekan.", "error");
+                return;
+            }
+
+            const indeksPegawai = pegawaiData.findIndex(p => p.id === pegawaiId);
+            const pegawai = pegawaiData[indeksPegawai];
+
+            // Validasi Saldo Cuti
+            if (durasi > pegawai.sisaCuti) {
+                showToast(`Gagal! Durasi cuti (${durasi} hari) melebihi sisa kuota (${pegawai.sisaCuti} hari).`, "error");
+                return;
+            }
+
+            // Eksekusi: Potong Jatah Cuti
+            pegawaiData[indeksPegawai].sisaCuti -= durasi;
+
+            // Catat ke Riwayat
+            riwayatCuti.push({
+                tanggalPengajuan: formatTanggal(new Date()), // Tanggal hari ini
+                nip: pegawai.nip,
+                nama: pegawai.nama,
+                mulai: formatTanggal(start),
+                selesai: formatTanggal(end),
+                durasi: durasi,
+                alasan: alasan
+            });
+
+            showToast("Pengajuan cuti berhasil disetujui!");
+            
+            // Reset Form dan kembali ke tab Dashboard
+            this.reset();
+            document.getElementById('info-sisa-cuti').classList.add('hidden');
+            document.getElementById('kalkulasi-hari').textContent = "0";
+            
+            // Opsional: Beralih otomatis ke tab riwayat atau dashboard untuk melihat hasilnya
+            setTimeout(() => {
+                switchTab('dashboard');
+            }, 1000);
+        });
+
+        // --- INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.onload = function() {
+            // Set tanggal minimum pada form cuti (tidak bisa backdate)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggal-mulai').setAttribute('min', today);
+            
+            // Pastikan jika tanggal mulai dipilih, tanggal selesai minimal = tanggal mulai
+            document.getElementById('tanggal-mulai').addEventListener('change', function() {
+                document.getElementById('tanggal-selesai').setAttribute('min', this.value);
+            });
+
+            // Render awal
+            renderTabelPegawai();
+        };
+
+    </script>
+</body>
+</html>
